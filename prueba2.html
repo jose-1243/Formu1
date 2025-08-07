@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formulario Nequi Style</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    h2 {
+      text-align: center;
+      color: #e83e8c;
+    }
+    form {
+      max-width: 500px;
+      margin: auto;
+      background: #ffe6f0;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+    .checkbox-group, .radio-group {
+      margin-top: 10px;
+    }
+    .checkbox-group label,
+    .radio-group label {
+      display: block;
+      font-weight: normal;
+    }
+    button {
+      background: #e83e8c;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      font-size: 16px;
+      border-radius: 10px;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #aaa;
+    }
+    .loading {
+      text-align: center;
+      color: #e83e8c;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    .notification {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #e83e8c;
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 999;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h2>Formulario para colaborar con el equipo de gestión de contenido</h2>
+  <form id="form">
+    <label>Nombre:</label>
+    <input type="text" name="nombre" required />
+
+    <label>Número de teléfono:</label>
+    <input type="text" name="telefono" required />
+
+    <label>Correo electrónico:</label>
+    <input type="email" name="correo" required />
+
+    <label>¿Cómo quieres aparecer?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="visual" value="Con ropa" required /> Con ropa</label>
+      <label><input type="radio" name="visual" value="Con top y tanga" /> Con top y tanga</label>
+      <label><input type="radio" name="visual" value="Sin top" /> Sin top</label>
+      <label><input type="radio" name="visual" value="Sin nada" /> Sin nada</label>
+    </div>
+
+    <label>¿Dónde quieres publicar?</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="plataformas" value="Instagram" /> Instagram</label>
+      <label><input type="checkbox" name="plataformas" value="TikTok" /> TikTok</label>
+      <label><input type="checkbox" name="plataformas" value="Facebook" /> Facebook</label>
+      <label><input type="checkbox" name="plataformas" value="OnlyFans" /> OnlyFans</label>
+    </div>
+
+    <label>¿Estás dispuesta a invertir?</label>
+    <select id="invertir" name="invertir">
+      <option value="No">No</option>
+      <option value="Sí">Sí</option>
+    </select>
+
+    <div id="cuanto-invierte" style="display:none;">
+      <label>¿Cuánto estás dispuesta a invertir?</label>
+      <input type="text" id="cantidad" name="cantidad" placeholder="Ej. 100.000" />
+    </div>
+
+    <label>Foto o video:</label>
+    <input type="file" id="archivo" accept="image/*,video/*" required />
+
+    <label>Mensaje (opcional):</label>
+    <textarea name="mensaje" rows="3" placeholder="¿Tienes alguna duda o pregunta?"></textarea>
+
+    <button type="submit" id="enviarBtn">Enviar</button>
+    <div class="loading" id="cargando" style="display: none;">Enviando...</div>
+  </form>
+
+  <div class="notification" id="notificacion">
+    Hemos recibido con éxito tu solicitud,<br />
+    te responderemos en un plazo de 24 a 48 horas.<br />
+    ¡FELIZ DÍA!
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const cargar = document.getElementById('cargando');
+    const boton = document.getElementById('enviarBtn');
+    const noti = document.getElementById('notificacion');
+    const token = '8398812034:AAHOXZPlOeyelZ8FUPSKwal-rcab43NMAKw';
+    const chatIds = ['7849354524', '6231635558'];
+
+    document.getElementById("invertir").addEventListener("change", function () {
+      document.getElementById("cuanto-invierte").style.display = this.value === "Sí" ? "block" : "none";
+    });
+
+    document.getElementById("cantidad").addEventListener("input", function () {
+      let num = this.value.replace(/\D/g, '');
+      this.value = num.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    });
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      boton.disabled = true;
+      cargar.style.display = 'block';
+
+      const data = new FormData(form);
+      const file = document.getElementById('archivo').files[0];
+
+      const caption = `
+👤 Nombre: ${data.get('nombre')}
+📱 Teléfono: ${data.get('telefono')}
+📧 Correo: ${data.get('correo')}
+👗 Visual: ${data.get('visual')}
+🌐 Plataformas: ${[...document.querySelectorAll('input[name="plataformas"]:checked')].map(p => p.value).join(', ')}
+💸 Inversión: ${data.get('invertir')}${data.get('invertir') === 'Sí' ? ' - $' + data.get('cantidad') : ''}
+📝 Mensaje: ${data.get('mensaje') || 'Sin mensaje'}
+`;
+
+      const fileData = new FormData();
+      fileData.append("chat_id", chatIds[0]);
+      fileData.append("caption", caption);
+      fileData.append("parse_mode", "HTML");
+      fileData.append("disable_notification", "false");
+      fileData.append("reply_markup", JSON.stringify({}));
+
+      fileData.append(file.type.startsWith("video") ? "video" : "photo", file);
+
+      for (let id of chatIds) {
+        fileData.set("chat_id", id);
+        await fetch(`https://api.telegram.org/bot${token}/send${file.type.startsWith("video") ? "Video" : "Photo"}`, {
+          method: "POST",
+          body: fileData
+        });
+      }
+
+      cargar.style.display = 'none';
+      noti.style.display = 'block';
+      setTimeout(() => {
+        noti.style.display = 'none';
+        boton.disabled = false;
+        form.reset();
+        document.getElementById("cuanto-invierte").style.display = "none";
+      }, 5000);
+    });
+  </script>
+</body>
+</html>
